@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="tet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Portafóliu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- Top Bar -->
+  <header class="bg-[#0b1324] text-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 font-bold text-sm">
+        <span class="w-7 h-7 rounded-md bg-indigo-600 text-white flex items-center justify-center text-xs font-extrabold">AD</span>
+        <span>Admin Dashboard</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold transition">
+          Haree Site
+        </a>
+        <a href="/logout/" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold transition">
+          Logout
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8">
+    {% if messages %}
+      <div class="mb-5 space-y-2">
+        {% for msg in messages %}
+          <div class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200/80 flex flex-wrap gap-1.5 mb-6">
+      <a href="?tab=profile" class="px-4 py-2 rounded-xl text-xs font-bold transition {% if active_tab == 'profile' %}bg-[#4f46e5] text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Perfil Pesoál
+      </a>
+      <a href="?tab=education" class="px-4 py-2 rounded-xl text-xs font-bold transition {% if active_tab == 'education' %}bg-[#4f46e5] text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Edukasaun
+      </a>
+      <a href="?tab=skills" class="px-4 py-2 rounded-xl text-xs font-bold transition {% if active_tab == 'skills' %}bg-[#4f46e5] text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Skills
+      </a>
+      <a href="?tab=projects" class="px-4 py-2 rounded-xl text-xs font-bold transition {% if active_tab == 'projects' %}bg-[#4f46e5] text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Projetu
+      </a>
+      <a href="?tab=experience" class="px-4 py-2 rounded-xl text-xs font-bold transition {% if active_tab == 'experience' %}bg-[#4f46e5] text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        Esperénsia
+      </a>
+      <a href="?tab=messages" class="px-4 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition {% if active_tab == 'messages' %}bg-[#4f46e5] text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
+        <span>Mensajen</span>
+        <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if active_tab == 'messages' %}bg-white text-indigo-700{% else %}bg-indigo-100 text-indigo-700{% endif %}">
+          {{ unread_messages_count }}
+        </span>
+      </a>
+    </div>
+
+    <!-- TAB 1: PERFIL PESOÁL -->
+    {% if active_tab == 'profile' %}
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-6">Jere Perfil Pesoál (Home &amp; About Me)</h2>
+
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="save_profile" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Naran Kompletu</label>
+              <input type="text" name="full_name" value="{{ profile.full_name }}"
+                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Titulu ka Profisaun</label>
+              <input type="text" name="headline" value="{{ profile.headline }}"
+                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">URL Fotografia Perfil (ka upload foto iha kraik)</label>
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+              <input type="text" name="photo_url" value="{{ profile.photo_url }}" placeholder="https://... ka data:image/..."
+                     class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-xs" />
+              <input type="file" name="photo" accept="image/*" class="text-xs text-slate-600" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Introdusaun Badak (Home)</label>
+            <textarea name="short_bio" rows="2" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">{{ profile.short_bio }}</textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Data Moris (Opisionál)</label>
+              <input type="text" name="birth_date" value="{{ profile.birth_date }}"
+                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Fatin Moris</label>
+              <input type="text" name="location" value="{{ profile.location }}"
+                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Email</label>
+              <input type="email" name="email" value="{{ profile.email }}"
+                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Telefone</label>
+              <input type="text" name="phone" value="{{ profile.phone }}"
+                     class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Biografia</label>
+            <textarea name="bio_paragraph_1" rows="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">{{ profile.bio_paragraph_1 }}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5">Deskribsaun Kona-ba An Rasik</label>
+            <textarea name="bio_paragraph_2" rows="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm">{{ profile.bio_paragraph_2 }}</textarea>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#4f46e5] hover:bg-[#4338ca] text-white text-xs font-bold transition">
+              Rai Alterasaun
+            </button>
+          </div>
+        </form>
+      </div>
+    {% endif %}
+
+    <!-- TAB 2: EDUKASAUN -->
+    {% if active_tab == 'education' %}
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-6">
+        <h2 class="text-lg font-extrabold text-slate-900">Jere Edukasaun</h2>
+        <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_education" />
+          <input type="text" name="period" required placeholder="Períodu (ex: 2025 - Seidauk)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="text" name="category_label" value="FORMASAUN" placeholder="Label (ex: FORMASAUN)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="text" name="degree" required placeholder="Grau / Kursu (ex: Licenciatura)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="text" name="institution" required placeholder="Instituisaun (ex: FECT UNTL)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <textarea name="description" rows="2" placeholder="Deskribsaun..." class="md:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">Aumenta Edukasaun</button>
+          </div>
+        </form>
+
+        <div class="divide-y divide-slate-100">
+          {% for edu in educations %}
+            <div class="py-3 flex items-center justify-between gap-4">
+              <div>
+                <p class="font-bold text-sm text-slate-900">{{ edu.degree }} — <span class="text-indigo-600">{{ edu.institution }}</span></p>
+                <p class="text-xs text-slate-500">{{ edu.period }} • {{ edu.description }}</p>
+              </div>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_education" />
+                <input type="hidden" name="id" value="{{ edu.id }}" />
+                <button type="submit" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100">Hamoos</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- TAB 3: SKILLS -->
+    {% if active_tab == 'skills' %}
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-6">
+        <h2 class="text-lg font-extrabold text-slate-900">Jere Skills</h2>
+        <form method="post" class="flex flex-col sm:flex-row gap-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_skill" />
+          <input type="text" name="name" required placeholder="Naran Skill (ex: Python)" class="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="number" name="percentage" min="0" max="100" value="88" class="w-28 rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">Aumenta Skill</button>
+        </form>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {% for skill in skills %}
+            <div class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between">
+              <span class="text-sm font-bold">{{ skill.name }} <span class="text-indigo-600">({{ skill.percentage }}%)</span></span>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_skill" />
+                <input type="hidden" name="id" value="{{ skill.id }}" />
+                <button type="submit" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Hamoos</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- TAB 4: PROJETU -->
+    {% if active_tab == 'projects' %}
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-6">
+        <h2 class="text-lg font-extrabold text-slate-900">Jere Projetu</h2>
+        <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_project" />
+          <input type="text" name="title" required placeholder="Títulu Projetu" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="text" name="tech_stack" placeholder="Teknolojia (ex: PHP, MySQL, HTML)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="url" name="project_url" placeholder="Link Projetu (opsionál)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="file" name="image" accept="image/*" class="text-xs text-slate-600 self-center" />
+          <textarea name="description" rows="2" placeholder="Deskribsaun projetu..." class="md:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">Aumenta Projetu</button>
+          </div>
+        </form>
+
+        <div class="divide-y divide-slate-100">
+          {% for proj in projects %}
+            <div class="py-3 flex items-center justify-between gap-4">
+              <div>
+                <p class="font-bold text-sm text-slate-900">{{ proj.title }}</p>
+                <p class="text-xs text-slate-500">{{ proj.tech_stack }} — {{ proj.description }}</p>
+              </div>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_project" />
+                <input type="hidden" name="id" value="{{ proj.id }}" />
+                <button type="submit" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Hamoos</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- TAB 5: ESPERÉNSIA -->
+    {% if active_tab == 'experience' %}
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-6">
+        <h2 class="text-lg font-extrabold text-slate-900">Jere Esperénsia</h2>
+        <form method="post" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_experience" />
+          <input type="text" name="title" required placeholder="Kargu / Atividade" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="text" name="period" placeholder="Períodu (ex: Agostu 2026 - Setembru 2026)" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <input type="text" name="organization" placeholder="Organizasaun / Instituisaun" class="md:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
+          <textarea name="description" rows="2" placeholder="Deskribsaun esperénsia..." class="md:col-span-2 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"></textarea>
+          <div class="md:col-span-2 flex justify-end">
+            <button type="submit" class="px-5 py-2 rounded-xl bg-[#4f46e5] text-white text-xs font-bold">Aumenta Esperénsia</button>
+          </div>
+        </form>
+
+        <div class="divide-y divide-slate-100">
+          {% for exp in experiences %}
+            <div class="py-3 flex items-center justify-between gap-4">
+              <div>
+                <p class="font-bold text-sm text-slate-900">{{ exp.title }} <span class="text-xs font-normal text-indigo-600">({{ exp.period }})</span></p>
+                <p class="text-xs text-slate-500">{{ exp.organization }} — {{ exp.description }}</p>
+              </div>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_experience" />
+                <input type="hidden" name="id" value="{{ exp.id }}" />
+                <button type="submit" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Hamoos</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- TAB 6: MENSAJEN -->
+    {% if active_tab == 'messages' %}
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+        <h2 class="text-lg font-extrabold text-slate-900">Mensajen husi Visitante</h2>
+        {% for msg in contact_messages %}
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex justify-between items-start gap-4">
+            <div>
+              <p class="font-bold text-sm text-slate-900">{{ msg.subject }}</p>
+              <p class="text-xs text-indigo-600 font-semibold mb-1">{{ msg.visitor_name }} ({{ msg.visitor_email }})</p>
+              <p class="text-xs text-slate-700">{{ msg.message }}</p>
+            </div>
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_message" />
+              <input type="hidden" name="id" value="{{ msg.id }}" />
+              <button type="submit" class="px-3 py-1 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">Hamoos</button>
+            </form>
+          </div>
+        {% empty %}
+          <p class="text-sm text-slate-500">Seidauk iha mensajen.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>
